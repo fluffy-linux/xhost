@@ -632,11 +632,8 @@ change_host(Display *dpy, char *name, Bool add)
 		familyMsg = "inet ";
 	    }
 
-	    /* L10N_Comments - Parts composed to make full error string
-	       'unable to get' ['inet'|'inetv6'|''] 'address for' <address> */
-	    fprintf (stderr, "%s:  %s %s%s \"%s\"\n", ProgramName,
-	      gettext("unable to get"), familyMsg, gettext("address for"),
-	      name);
+	    fprintf(stderr, gettext("%s: unable to get %saddress for \"%s\"\n"),
+		ProgramName, familyMsg, name);
 	}
 	freeaddrinfo(addresses);
 	return 1;

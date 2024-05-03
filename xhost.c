@@ -506,7 +506,7 @@ change_host(Display *dpy, char *name, Bool add)
 	(cp = strchr(name, '@'))) {
         char *netname = name;
 #ifdef SECURE_RPC
-	static char username[MAXNETNAMELEN];
+	static char username[MAXNETNAMELEN + 1];
 
 	if (!cp[1]) {
 	    struct passwd *pwd;

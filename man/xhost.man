@@ -81,7 +81,7 @@ Prints a usage message and exits.
 .B \-\-version
 Prints the program version and exits.
 .TP 8
-.BI "[+]" "name"
+.RB [ + ] \fIname\fP
 The given \fIname\fP (the plus sign is optional)
 is added to the list allowed to connect to the X server.
 The name can be a host name or a complete name (See
@@ -102,7 +102,7 @@ connections (including attempts to add it back) will not be permitted.
 Resetting the server (thereby breaking all connections)
 is the only way to allow local connections again.
 .TP 8
-.B \+
+.B +
 Access is granted to everyone, even if they aren't on the list
 (i.e., access control is turned off).
 .TP 8
@@ -142,12 +142,14 @@ and a trailing at-sign (e.g., \(lqnis:pat@\(rq).
 .PP
 For backward compatibility with pre-R6 \fBxhost\fP,
 names that contain an at-sign (@) are assumed to be in the nis family.
-Otherwise they are assumed to be Internet addresses. If compiled to support
-IPv6, then all IPv4 and IPv6 addresses returned by
+Otherwise they are assumed to be Internet addresses.
+If compiled to support IPv6,
+then all IPv4 and IPv6 addresses returned by
 .BR getaddrinfo (__libmansuffix__)
 are added to the access list in the appropriate inet or inet6 family.
 .PP
-The local family specifies all the local connections at once. However,
+The local family specifies all the local connections at once.
+However,
 the server interpreted address \(lqsi:localuser:\fIusername\fP\(rq can be
 used to specify a single local user. (See the
 .BR Xsecurity (__miscmansuffix__)
@@ -156,14 +158,16 @@ manual page for more details.)
 Server interpreted addresses consist of a case-sensitive type tag and a
 string representing a given value, separated by a colon.  For example,
 \(lqsi:hostname:almas\(rq is a server interpreted address of type \fBhostname\fP,
-with a value of \fBalmas\fP.   For more information on the available forms
-of server interpreted addresses, see the
+with a value of \fBalmas\fP.
+For more information on the available forms of server interpreted addresses,
+see the
 .BR Xsecurity (__miscmansuffix__)
 manual page.
 .PP
 The initial access control list for display number \fIn\fP
 may be set by the file \fB/etc/X\fIn\fB.hosts\fR, where
-\fIn\fP is the display number of the server.  See
+\fIn\fP is the display number of the server.
+See
 .BR Xserver (__appmansuffix__)
 for details.
 .SH DIAGNOSTICS
@@ -185,7 +189,6 @@ is printed.
 .B DISPLAY
 to get the default host and display to use.
 .SH BUGS
-.PP
 You can't specify a display on the command line because
 .B \-display
 is a valid command line argument (indicating that you want

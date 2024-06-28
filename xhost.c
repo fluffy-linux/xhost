@@ -544,12 +544,7 @@ change_host(Display *dpy, char *name, Bool add)
      * First see if inet_aton/inet_addr can grok the name; if so, then use it.
      */
     if (((family == FamilyWild) || (family == FamilyInternet)) &&
-#ifdef HAVE_INET_ATON
-	(inet_aton (name, &addr) != 0)
-#else
-	((addr.s_addr = inet_addr(name)) != -1)
-#endif
-        ) {
+	(inet_pton (AF_INET, name, &addr) == 1)) {
 	ha.family = FamilyInternet;
 	ha.length = sizeof(addr.s_addr);
 	ha.address = (char *) &addr.s_addr;

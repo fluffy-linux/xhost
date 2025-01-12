@@ -119,6 +119,10 @@ extern int getdomainname(char *name, size_t len);
 #endif
 #endif
 
+#if defined(IPv6) && !defined(AF_INET6)
+#error "Cannot build IPv6 support without AF_INET6"
+#endif
+
 #ifdef USE_GETTEXT
 # include <locale.h>	/* setlocale()  */
 # include <libintl.h>	/* gettext(), textdomain(), etc. */
@@ -153,7 +157,7 @@ XFamily(int af)
 #endif
 #ifdef	AF_INET
         { AF_INET, FamilyInternet },
-#if defined(IPv6) && defined(AF_INET6)
+#ifdef IPv6
         { AF_INET6, FamilyInternet6 },
 #endif
 #endif
@@ -326,7 +330,7 @@ change_host(Display *dpy, char *name, Bool add)
     int family = FamilyWild;
 #ifdef NEEDSOCKETS
     static struct in_addr addr;	/* so we can point at it */
-#if defined(IPv6) && defined(AF_INET6)
+#ifdef IPv6
     static struct in6_addr addr6; /* so we can point at it */
 #endif
 #endif
@@ -355,7 +359,7 @@ change_host(Display *dpy, char *name, Bool add)
 #endif
     }
     else if (!strncmp("inet6:", lname, 6)) {
-#if defined(TCPCONN) && defined(IPv6) && defined(AF_INET6)
+#if defined(TCPCONN) && defined(IPv6)
 	family = FamilyInternet6;
 	name += 6;
 #else
@@ -367,7 +371,7 @@ change_host(Display *dpy, char *name, Bool add)
 #ifdef ACCEPT_INETV6 /* Allow inetv6 as an alias for inet6 for compatibility
 			with original X11 over IPv6 draft. */
     else if (!strncmp("inetv6:", lname, 7)) {
-#if defined(TCPCONN) && defined(IPv6) && defined(AF_INET6)
+#if defined(TCPCONN) && defined(IPv6)
 	family = FamilyInternet6;
 	name += 7;
 #else
@@ -553,7 +557,7 @@ change_host(Display *dpy, char *name, Bool add)
 	}
 	return 1;
     }
-#if defined(IPv6) && defined(AF_INET6)
+#ifdef IPv6
     /*
      * Check to see if inet_pton() can grok it as an IPv6 address
      */
@@ -689,7 +693,7 @@ get_hostname(XHostAddress *ha)
 #endif
 
 #ifdef TCPCONN
-#if defined(IPv6) && defined(AF_INET6)
+#ifdef IPv6
     if ((ha->family == FamilyInternet) || (ha->family == FamilyInternet6)) {
 	struct sockaddr_storage saddr;
 	static char inetname[NI_MAXHOST];

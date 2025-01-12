@@ -42,6 +42,9 @@ case $host_os in
   ;;
 esac
 
+# Checks for library functions.
+AC_CHECK_FUNCS([getaddrinfo getnameinfo])
+
 # Internationalization & localization support
 AC_SEARCH_LIBS([gettext], [intl], [USE_GETTEXT="yes"], [USE_GETTEXT="no"])
 AC_MSG_CHECKING([where to install localized messages])

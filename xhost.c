@@ -574,7 +574,10 @@ change_host(Display *dpy, char *name, Bool add)
 	    printf ("%s %s\n", name, remove_msg);
 	}
 	return 1;
-    } else {
+    }
+#endif
+#ifdef HAVE_GETADDRINFO
+    else {
     /*
      * Is it in the namespace?
      *
@@ -583,30 +586,48 @@ change_host(Display *dpy, char *name, Bool add)
      */
 	struct addrinfo *addresses;
 	struct addrinfo *a;
+	struct addrinfo hints = {
+#  ifdef IPv6
+	    .ai_family = AF_UNSPEC
+#  else
+	    .ai_family = AF_INET
+#  endif
+	};
+
 	Bool didit = False;
 
-	if (getaddrinfo(name, NULL, NULL, &addresses) != 0)
+	if (getaddrinfo(name, NULL, &hints, &addresses) != 0)
 	    return 0;
 
 	for (a = addresses; a != NULL; a = a->ai_next) {
 	    if ( ((a->ai_family == AF_INET) && (family != FamilyInternet6))
-	      || ((a->ai_family == AF_INET6) && (family != FamilyInternet)) ) {
+#ifdef IPv6
+	      || ((a->ai_family == AF_INET6) && (family != FamilyInternet))
+#endif
+                ) {
+#ifdef DEBUG
 		char ad[INET6_ADDRSTRLEN];
+#endif
 		ha.family = XFamily(a->ai_family);
+#ifdef IPv6
 		if (a->ai_family == AF_INET6) {
 		    ha.address = (char *)
 		      &((struct sockaddr_in6 *) a->ai_addr)->sin6_addr;
 		    ha.length =
 		      sizeof (((struct sockaddr_in6 *) a->ai_addr)->sin6_addr);
-		} else {
+		} else
+#endif
+		{
 		    ha.address = (char *)
 		      &((struct sockaddr_in *) a->ai_addr)->sin_addr;
 		    ha.length =
 		      sizeof (((struct sockaddr_in *) a->ai_addr)->sin_addr);
 		}
+#ifdef DEBUG
 		inet_ntop(a->ai_family, ha.address, ad, sizeof(ad));
-	/* printf("Family: %d\nLength: %d\n", a->ai_family, ha.length); */
-		/* printf("Address: %s\n", ad); */
+                printf("Family: %d\nLength: %d\n", a->ai_family, ha.length);
+		printf("Address: %s\n", ad);
+#endif
 
 		if (add) {
 		    XAddHost (dpy, &ha);
@@ -633,7 +654,7 @@ change_host(Display *dpy, char *name, Bool add)
 	freeaddrinfo(addresses);
 	return 1;
     }
-#else /* !IPv6 */
+#else /* !HAVE_GETADDRINFO */
     /*
      * Is it in the namespace?
      */
@@ -671,7 +692,7 @@ change_host(Display *dpy, char *name, Bool add)
 	printf ("%s %s\n", name, add ? add_msg : remove_msg);
 	return 1;
     }
-#endif /* IPv6 */
+#endif /* HAVE_GETADDRINFO */
 #else /* NEEDSOCKETS */
     return 0;
 #endif /* NEEDSOCKETS */
@@ -693,8 +714,12 @@ get_hostname(XHostAddress *ha)
 #endif
 
 #ifdef TCPCONN
+#ifdef HAVE_GETNAMEINFO
+    if ((ha->family == FamilyInternet)
 #ifdef IPv6
-    if ((ha->family == FamilyInternet) || (ha->family == FamilyInternet6)) {
+        || (ha->family == FamilyInternet6)
+#endif
+        ) {
 	struct sockaddr_storage saddr;
 	static char inetname[NI_MAXHOST];
 	unsigned int saddrlen;
@@ -712,7 +737,9 @@ get_hostname(XHostAddress *ha)
 		return "";
 	    memcpy(&sin->sin_addr, ha->address, sizeof(sin->sin_addr));
 	    saddrlen = sizeof(struct sockaddr_in);
-	} else {
+	}
+#ifdef IPv6
+	else {
 	    struct sockaddr_in6 *sin6 = (struct sockaddr_in6 *) &saddr;
 #ifdef SIN6_LEN
 	    sin6->sin6_len = sizeof(struct sockaddr_in6);
@@ -724,6 +751,7 @@ get_hostname(XHostAddress *ha)
 	    memcpy(&sin6->sin6_addr, ha->address, sizeof(sin6->sin6_addr));
 	    saddrlen = sizeof(struct sockaddr_in6);
 	}
+#endif
 
 	/* gethostbyaddr can take a LONG time if the host does not exist.
 	   Assume that if it does not respond in NAMESERVER_TIMEOUT seconds

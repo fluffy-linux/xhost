@@ -324,16 +324,10 @@ change_host(Display *dpy, char *name, Bool add)
     char *lname;
     size_t namelen, i;
     int family = FamilyWild;
-#ifdef K5AUTH
-    krb5_principal princ;
-    krb5_data kbuf;
-#endif
 #ifdef NEEDSOCKETS
     static struct in_addr addr;	/* so we can point at it */
 #if defined(IPv6) && defined(AF_INET6)
     static struct in6_addr addr6; /* so we can point at it */
-#else
-    struct hostent *hp;
 #endif
 #endif
     char *cp;
@@ -464,6 +458,8 @@ change_host(Display *dpy, char *name, Bool add)
 
 #ifdef K5AUTH
     if (family == FamilyKrb5Principal) {
+	krb5_principal princ;
+	krb5_data kbuf;
 	krb5_error_code retval;
 
 	retval = krb5_parse_name(name, &princ);
@@ -637,10 +633,13 @@ change_host(Display *dpy, char *name, Bool add)
     /*
      * Is it in the namespace?
      */
-    else if (((hp = gethostbyname(name)) == (struct hostent *)NULL)
+    else {
+	struct hostent *hp = gethostbyname(name);
+
+	if ((hp == (struct hostent *)NULL)
 	     || hp->h_addrtype != AF_INET) {
-	return 0;
-    } else {
+	    return 0;
+	}
 	ha.family = XFamily(hp->h_addrtype);
 	ha.length = hp->h_length;
 #ifdef h_addr			/* new 4.3bsd version of gethostent */
@@ -685,15 +684,6 @@ change_host(Display *dpy, char *name, Bool add)
 static const char *
 get_hostname(XHostAddress *ha)
 {
-#if defined(TCPCONN) && (!defined(IPv6) || !defined(AF_INET6))
-    static struct hostent *hp = NULL;
-#endif
-#ifdef K5AUTH
-    krb5_principal princ;
-    krb5_data kbuf;
-    char *kname;
-    static char kname_out[255];
-#endif
 #ifdef SIGALRM
     struct sigaction sa;
 #endif
@@ -756,6 +746,8 @@ get_hostname(XHostAddress *ha)
     }
 #else
     if (ha->family == FamilyInternet) {
+	static struct hostent *hp = NULL;
+
 	/* gethostbyaddr can take a LONG time if the host does not exist.
 	   Assume that if it does not respond in NAMESERVER_TIMEOUT seconds
 	   that something is wrong and do not make the user wait.
@@ -808,6 +800,11 @@ get_hostname(XHostAddress *ha)
     }
 #ifdef K5AUTH
     if (ha->family == FamilyKrb5Principal) {
+	krb5_principal princ;
+	krb5_data kbuf;
+	char *kname;
+	static char kname_out[255];
+
 	kbuf.data = ha->address;
 	kbuf.length = ha->length;
 	XauKrb5Decode(kbuf, &princ);

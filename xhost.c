@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2000, 2004, 2022, Oracle and/or its affiliates.
+ * Copyright (c) 2000, 2025, Oracle and/or its affiliates.
  *
  * Permission is hereby granted, free of charge, to any person obtaining a
  * copy of this software and associated documentation files (the "Software"),
@@ -205,9 +205,25 @@ main(int argc, char *argv[])
 
     ProgramName = argv[0];
 
-    if (argc == 2 && !strcmp(argv[1], "-help")) {
-	fprintf(stderr, gettext("usage: %s [[+-]hostname ...]\n"), argv[0]);
-	exit(1);
+    /*
+     * Handle args that don't require opening a display.
+     * Things are a bit odd because an argument starting with '-'
+     * usually indicates removing a host from the access list,
+     * hence '--' style long options are preferred
+     * since host names aren't allowed to start with a '-' character.
+     * The special case of '-help' as the only argument predates '--'
+     * argument support in xhost.
+     */
+    for (int a = 1; a < argc; a++) {
+	if ((strcmp(argv[a], "--help") == 0) ||
+	    (a == 1 && argc == 2 && (strcmp(argv[1], "-help") == 0))) {
+	    fprintf(stderr, gettext("usage: %s [[+-]hostname ...]\n"), argv[0]);
+	    exit(EXIT_SUCCESS);
+	}
+	if (strcmp(argv[a], "--version") == 0) {
+	    puts(PACKAGE_STRING);
+	    exit(EXIT_SUCCESS);
+	}
     }
 
     if ((dpy = XOpenDisplay(NULL)) == NULL) {

@@ -1,0 +1,30 @@
+option(
+  'tcp-transport',
+  type: 'feature',
+  value : 'enabled',
+  description: 'Support TCP socket connections (default is enabled)',
+)
+option(
+  'unix-transport',
+  type: 'feature',
+  value : 'auto',
+  description: 'Support UNIX socket connections (default is autodetected)',
+)
+option(
+  'local-transport',
+  type: 'feature',
+  value : 'auto',
+  description: 'Support os-specific local transport (default is autodetected)',
+)
+option(
+  'ipv6',
+  type: 'feature',
+  value : 'auto',
+  description: 'Support IPv6 for TCP connections (default is autodetected)',
+)
+option(
+  'secure-rpc',
+  type: 'feature',
+  value : 'auto',
+  description: 'Support Secure RPC ("SUN-DES-1") authentication for X11 clients (default is autodetected)',
+)

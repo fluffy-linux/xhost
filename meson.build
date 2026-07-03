@@ -66,6 +66,26 @@ dep_libbsd = dependency('libbsd-overlay', required: false)
 
 libs = []
 
+prefix = []
+
+headers_to_check = [
+  'sys/types.h',
+  'sys/socket.h',       # socket
+  'netdb.h',            # gethostbyname, getaddrinfo, getnameinfo
+  'netinet/in.h',       # inet_ntop
+  'arpa/inet.h',        # inet_ntop
+  'string.h',           # strlcpy
+  'strings.h',          # strcasecmp
+  'rpc/rpc.h',          # authdes_*create
+  'rpc/key_prot.h',     # getsecretkey
+  'libintl.h',          # gettext
+]
+foreach h: headers_to_check
+  if cc.has_header(h, prefix: prefix)
+    prefix += f'#include <@h@>'
+  endif
+endforeach
+
 funcs_to_check_in_libs = {
 # Replacement for library checks in XTRANS_TCP_FLAGS:
 # SVR4 & Windows hide these in libraries other than libc
@@ -91,7 +111,8 @@ funcs_to_check_in_libs = {
 
 # Replacement for AC_SEARCH_LIBS
 foreach f, libs_to_check: funcs_to_check_in_libs
-  has_func = cc.has_function(f, args: system_extensions, dependencies: libs)
+  has_func = cc.has_function(f, args: system_extensions, dependencies: libs,
+                             prefix: prefix)
   if not has_func
     foreach l:  libs_to_check
       if l == 'bsd'
@@ -101,7 +122,7 @@ foreach f, libs_to_check: funcs_to_check_in_libs
       endif
       if lib.found()
         has_func = cc.has_function(f, args: system_extensions,
-                                   dependencies: [libs, lib])
+                                   dependencies: [libs, lib], prefix: prefix)
         if has_func
           libs += lib
           break
